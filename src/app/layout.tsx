@@ -6,12 +6,12 @@ import { themeBootScript } from "@/hooks/useTheme";
 
 export const metadata: Metadata = {
   title: {
-    default: "MainStocks — The on-chain stock market, reimagined",
-    template: "%s · MainStocks",
+    default: "ElyMain — The on-chain stock market, reimagined",
+    template: "%s · ElyMain",
   },
   description:
     "Explore markets, analyze assets and manage positions through one clean, connected trading interface.",
-  applicationName: "MainStocks",
+  applicationName: "ElyMain",
 };
 
 export const viewport: Viewport = {

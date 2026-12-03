@@ -15,3 +15,8 @@ contracts/cache
 contracts/typechain-types
 contracts/.env
 contracts/.env.*
+
+# keep the contracts env template
+!contracts/.env.example
+contracts/hardhat.offline.config.ts
+contracts/airdrop/

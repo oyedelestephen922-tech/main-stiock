@@ -13,13 +13,12 @@ import { DemoBadge, MarketsStatus } from "@/components/ui/Market";
 import { LoadingRows, StateMessage } from "@/components/ui/States";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { MainToken } from "@/components/landing/MainToken";
-import { HeroContract } from "@/components/landing/HeroContract";
 import { Footer } from "@/components/layout/Footer";
 
 const STEPS = [
   {
     title: "Connect your wallet",
-    body: "Use the wallet you already have. Your keys stay with you — MainStocks only sees your public address.",
+    body: "Use the wallet you already have. Your keys stay with you — ElyMain only sees your public address.",
   },
   {
     title: "Find your market",
@@ -99,10 +98,25 @@ export default function Home() {
               <em className="type-serif-accent">built around you.</em>
             </h1>
             <p className="mt-6 max-w-[34rem] text-[1.05rem] leading-relaxed text-ink-2">
-              MainStocks brings modern stock-market infrastructure into one intelligent trading experience. Explore
+              ElyMain brings modern stock-market infrastructure into one intelligent trading experience. Explore
               markets, analyze assets, and manage your positions through a clean, connected interface.
             </p>
-            <HeroContract address="0x799bddc837a4304c79276ac3069596e7fb091bbd" />
+            <a
+              href={config.mainToken.launchUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="group mt-7 inline-flex max-w-[34rem] items-center gap-3 self-start rounded-[var(--radius-control)] border border-line-strong bg-surface-2/90 px-3.5 py-2.5 text-sm shadow-sm backdrop-blur-md transition-colors hover:border-electric"
+            >
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
+              </span>
+              <span className="text-ink-2">
+                <span className="font-semibold text-ink">$MAIN</span> is launching on{" "}
+                <span className="font-semibold text-electric">{config.mainToken.launchHost}</span> · Elysium
+              </span>
+              <Icon name="external" size={13} className="shrink-0 text-ink-3 group-hover:text-electric" />
+            </a>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/markets" className="btn btn-primary min-h-12 px-6">
                 EXPLORE MARKETS
@@ -186,7 +200,7 @@ export default function Home() {
               transparency.
             </h2>
             <p className="mt-5 max-w-md text-ink-2">
-              Each status on the right reflects how this MainStocks deployment is actually configured right now. When
+              Each status on the right reflects how this ElyMain deployment is actually configured right now. When
               something isn&apos;t live yet, it says so.
             </p>
           </div>

@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 /**
- * The MainStocks mark: an "M" drawn as a single market line.
+ * The ElyMain mark: an "M" drawn as a single market line.
  * The left leg rises, dips into a valley, then climbs to a higher peak —
  * a price path that reads as a letter. A faint link joins the two peaks,
  * so the three nodes form a small connected network.
@@ -84,7 +84,7 @@ export function Logo({ compact = false, className = "" }: LogoProps) {
         className="text-[0.95rem] font-[760] tracking-[0.06em] text-ink"
         style={{ fontStretch: "125%" }}
       >
-        MAIN<span className="text-electric">STOCKS</span>
+        ELY<span className="text-electric">MAIN</span>
       </span>
     </span>
   );

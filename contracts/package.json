@@ -2,21 +2,28 @@
   "name": "mainstocks-contracts",
   "version": "1.0.0",
   "private": true,
-  "description": "Smart contracts for MainStocks on Robinhood Chain Mainnet",
+  "description": "Smart contracts for ElyMain on Elysium (chain 99901)",
   "scripts": {
     "compile": "hardhat compile",
     "test": "hardhat test",
     "deploy:mainnet": "hardhat run scripts/deploy-mainnet.ts --network robinhoodMainnet",
     "check-balance": "hardhat run scripts/check-balance.ts --network robinhoodMainnet",
     "keeper:mainnet": "hardhat run scripts/keeper.ts --network robinhoodMainnet",
-    "verify:mainnet": "ts-node scripts/verify-all.ts"
+    "verify:mainnet": "ts-node scripts/verify-all.ts",
+    "test:elymain": "hardhat test test/elymain.test.ts",
+    "deploy:elysium": "hardhat run scripts/elymain/deploy-elysium.ts --network elysium",
+    "verify:elysium": "hardhat run scripts/elymain/verify-elysium.ts --network elysium",
+    "buyback:elysium": "hardhat run scripts/elymain/buyback-run.ts --network elysium",
+    "airdrop:snapshot": "hardhat run scripts/elymain/airdrop-snapshot.ts --network elysium",
+    "airdrop:build": "ts-node scripts/elymain/airdrop-build.ts",
+    "airdrop:round": "hardhat run scripts/elymain/airdrop-create-round.ts --network elysium"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
     "@openzeppelin/contracts": "^5.0.2",
+    "@openzeppelin/merkle-tree": "^1.0.8",
     "dotenv": "^16.4.5",
     "hardhat": "^2.22.10",
     "typescript": "^5.5.4"
   }
 }
- 

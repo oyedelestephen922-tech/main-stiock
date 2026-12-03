@@ -18,7 +18,7 @@ function customChain(): Chain | null {
 
 const custom = customChain();
 
-/** The chains MainStocks supports. The first one is the primary network. */
+/** The chains ElyMain supports. The first one is the primary network. */
 export const supportedChains: readonly [Chain, ...Chain[]] = custom ? [custom] : [mainnet, sepolia];
 export const primaryChain = supportedChains[0];
 
@@ -30,9 +30,9 @@ const connectors = [
           projectId: config.walletConnectProjectId,
           showQrModal: true,
           metadata: {
-            name: "MainStocks",
+            name: "ElyMain",
             description: "The on-chain stock market, reimagined.",
-            url: "https://mainstocks.app",
+            url: "https://mainstocks.fun",
             icons: [],
           },
         }),

@@ -10,10 +10,10 @@ export interface DeployedToken {
 export interface DeployedManifest {
   network: string;
   chainId: number;
-  vault: `0x${string}`;
-  oracle: `0x${string}`;
-  router: `0x${string}`;
-  usdc: `0x${string}`;
+  vault?: `0x${string}`;
+  oracle?: `0x${string}`;
+  router?: `0x${string}`;
+  usdc?: `0x${string}`;
   tokens: Record<string, DeployedToken>;
 }
 

@@ -57,7 +57,7 @@ export default function MarketsPage() {
           <div>
             <h1 className="type-display text-[clamp(1.9rem,4.4vw,3.2rem)]">Explore the market</h1>
             <p className="mt-4 max-w-xl text-ink-2">
-              Every asset MainStocks can show, with today&apos;s price and movement. Star anything you want to keep an eye
+              Every asset ElyMain can show, with today&apos;s price and movement. Star anything you want to keep an eye
               on.
             </p>
           </div>

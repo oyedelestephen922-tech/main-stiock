@@ -54,7 +54,7 @@ export function Navbar() {
           scrolled ? "h-14" : "h-[72px]"
         }`}
       >
-        <Link href="/" aria-label="MainStocks home" className="shrink-0 rounded-md">
+        <Link href="/" aria-label="ElyMain home" className="shrink-0 rounded-md">
           <Logo />
         </Link>
 

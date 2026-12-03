@@ -58,7 +58,7 @@ function WalletPicker({ open, onClose }: { open: boolean; onClose: () => void })
   return (
     <Modal open={open} onClose={onClose} title="Connect a wallet">
       <p className="mb-4 text-sm text-ink-2">
-        Choose the wallet you already use. MainStocks only reads your address and asks your wallet to approve each
+        Choose the wallet you already use. ElyMain only reads your address and asks your wallet to approve each
         transaction.
       </p>
 
@@ -113,7 +113,7 @@ function WalletPicker({ open, onClose }: { open: boolean; onClose: () => void })
 
       <p className="mt-5 flex items-start gap-2 text-xs text-ink-2">
         <Icon name="shield" size={14} className="mt-0.5 shrink-0 text-electric" />
-        MainStocks will never ask for your recovery phrase, seed phrase or private key. Anyone who does is not us.
+        ElyMain will never ask for your recovery phrase, seed phrase or private key. Anyone who does is not us.
       </p>
     </Modal>
   );

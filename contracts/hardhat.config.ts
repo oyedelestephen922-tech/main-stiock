@@ -29,6 +29,17 @@ const config: HardhatUserConfig = {
       chainId: 4663,
       accounts: [DEPLOYER_PRIVATE_KEY],
     },
+    // Elysium (Kinetiq rollup settling to HyperEVM). Gas token: HYPE.
+    elysium: {
+      url: process.env.ELYSIUM_RPC || "https://rpc.montramarkets.xyz",
+      chainId: 99901,
+      accounts: [DEPLOYER_PRIVATE_KEY],
+    },
+    elysiumTestnet: {
+      url: process.env.ELYSIUM_TESTNET_RPC || "",
+      chainId: 99801,
+      accounts: [DEPLOYER_PRIVATE_KEY],
+    },
   },
   paths: {
     sources: "./contracts",
@@ -42,6 +53,8 @@ const config: HardhatUserConfig = {
   etherscan: {
     apiKey: {
       robinhoodMainnet: "placeholder",
+      elysium: "placeholder", // Blockscout needs no key
+      elysiumTestnet: "placeholder",
     },
     customChains: [
       {
@@ -50,6 +63,22 @@ const config: HardhatUserConfig = {
         urls: {
           apiURL: "https://robinhoodchain.blockscout.com/api",
           browserURL: "https://robinhoodchain.blockscout.com",
+        },
+      },
+      {
+        network: "elysium",
+        chainId: 99901,
+        urls: {
+          apiURL: "https://elysium.kinetiq.xyz/api",
+          browserURL: "https://elysium.kinetiq.xyz",
+        },
+      },
+      {
+        network: "elysiumTestnet",
+        chainId: 99801,
+        urls: {
+          apiURL: "https://testnet.elysium.kinetiq.xyz/api",
+          browserURL: "https://testnet.elysium.kinetiq.xyz",
         },
       },
     ],

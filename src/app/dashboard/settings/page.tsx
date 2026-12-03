@@ -38,7 +38,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Appearance, trading defaults and how this MainStocks deployment is connected." />
+      <PageHeader title="Settings" description="Appearance, trading defaults and how this ElyMain deployment is connected." />
 
       <div className="space-y-6">
         <section className="panel divide-y divide-line" aria-labelledby="pref-h">
@@ -107,7 +107,7 @@ export default function SettingsPage() {
               isDemoMarketData
                 ? "Using built-in demo data. Set NEXT_PUBLIC_MARKET_DATA_PROVIDER=live and add Alpaca keys to go live."
                 : config.market.provider === "live"
-                  ? "Real-time prices from Alpaca (IEX), served through MainStocks."
+                  ? "Real-time prices from Alpaca (IEX), served through ElyMain."
                   : config.market.apiUrl
             }
           >

@@ -9,7 +9,7 @@ const TOPICS = [
     id: "basics",
     title: "What you're looking at",
     body: [
-      "MainStocks shows stocks and index funds through a wallet-connected interface. Each asset has a live (or, during development, demo) price, a chart, and a trade panel.",
+      "ElyMain shows stocks and index funds through a wallet-connected interface. Each asset has a live (or, during development, demo) price, a chart, and a trade panel.",
       "Prices change constantly. The number you see when you start an order can differ from the price when your transaction is executed.",
     ],
   },
@@ -33,7 +33,7 @@ const TOPICS = [
     id: "wallet",
     title: "Keeping your wallet safe",
     body: [
-      "MainStocks will never ask for your recovery phrase, seed phrase or private key — not in the app, not by email, not in chat. Anyone who asks is attempting theft.",
+      "ElyMain will never ask for your recovery phrase, seed phrase or private key — not in the app, not by email, not in chat. Anyone who asks is attempting theft.",
       "Always check the network and the contract address your wallet shows before approving a transaction.",
     ],
   },

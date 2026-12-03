@@ -4,7 +4,7 @@
 @import "@fontsource-variable/bodoni-moda/opsz-italic.css";
 
 /* ─────────────────────────────────────────────────────────────
-   MainStocks design tokens
+   ElyMain design tokens
    Dark is the default. Light is a full second skin, not an inversion.
    ───────────────────────────────────────────────────────────── */
 :root,
@@ -479,7 +479,7 @@ body::before {
 
 }
 
-/* ───────────── MainStocks logo animation ─────────────
+/* ───────────── ElyMain logo animation ─────────────
    A light sweep crosses the mark roughly every 9s; the glow breathes.
    Long idle gaps keep it feeling like a live network, not a flashing sign. */
 .ms-logo .ms-sweep {

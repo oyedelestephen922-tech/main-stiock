@@ -29,7 +29,7 @@ export function NetworkWatcher() {
       toast(
         chain
           ? { tone: "info", title: `Network changed to ${chain.name}` }
-          : { tone: "error", title: "Unsupported network", description: `Switch to ${supportedChains[0].name} to use MainStocks.` },
+          : { tone: "error", title: "Unsupported network", description: `Switch to ${supportedChains[0].name} to use ElyMain.` },
       );
     }
   }, [chainId, isConnected, address, toast]);

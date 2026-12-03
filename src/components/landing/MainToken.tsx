@@ -3,55 +3,57 @@
 import { config } from "@/lib/config";
 import { LogoMark } from "../brand/Logo";
 import { Icon } from "../ui/Icon";
-import { useToast } from "../ui/Toast";
 
 /**
- * $MAIN — the MainStocks token.
- * Everything here is driven by config: until NEXT_PUBLIC_MAIN_TOKEN_ADDRESS is set,
- * the section says plainly that the token has not launched and shows no address.
+ * $MAIN — the ElyMain token, launching on Montra (montramarkets.xyz) on Elysium.
+ * This section intentionally shows no contract address: buy only through the Montra link here.
  */
 export function MainToken() {
-  const toast = useToast();
-  const { address, chainName, explorerUrl, ponsUrl } = config.mainToken;
-  const live = Boolean(address);
+  const { chainName, launchpad, launchUrl, launchHost } = config.mainToken;
+  const { buybackBurn, airdrop } = config.contracts;
+  const explorer = config.chain.explorerUrl;
 
   const steps = [
     {
       title: "Announced",
-      body: "$MAIN is confirmed as the MainStocks token.",
+      body: "$MAIN is confirmed as the ElyMain token.",
       state: "done" as const,
     },
     {
-      title: "Launch on Pons",
-      body: "The token goes live on the Pons launchpad.",
-      state: live ? ("done" as const) : ("current" as const),
+      title: `Launch on ${launchpad}`,
+      body: `$MAIN goes live on ${launchHost}, trading on Elysium from its first block.`,
+      state: "current" as const,
     },
     {
-      title: "Official address published",
-      body: "The contract address appears on this page first.",
-      state: live ? ("done" as const) : ("pending" as const),
+      title: "Buyback & burn switched on",
+      body: "Trading fees flow to the buyback contract, which buys $MAIN and burns it.",
+      state: buybackBurn ? ("done" as const) : ("pending" as const),
+    },
+    {
+      title: "Airdrop to holders and users",
+      body: "$MAIN is airdropped to holders and ElyMain users in published rounds.",
+      state: airdrop ? ("done" as const) : ("pending" as const),
     },
   ];
 
-  const copy = async () => {
-    if (!address) return;
-    try {
-      await navigator.clipboard.writeText(address);
-      toast({ tone: "success", title: "$MAIN address copied", description: "Check it matches in your wallet before you buy." });
-    } catch {
-      toast({ tone: "error", title: "Couldn't copy the address" });
-    }
-  };
+  const mechanics: { label: string; address?: string }[] = [
+    { label: "Buyback & burn", address: buybackBurn },
+    { label: "Airdrop", address: airdrop },
+  ];
 
   return (
     <section id="main-token" aria-labelledby="main-token-h" className="mx-auto max-w-[1400px] px-4 pt-28 sm:px-6">
       <div className="mb-8 max-w-2xl">
         <h2 id="main-token-h" className="type-title text-[clamp(1.35rem,2.4vw,1.8rem)]">
-          The MainStocks token
+          The ElyMain token
         </h2>
         <p className="mt-2 text-ink-2">
-          $MAIN is launching on Pons. Its supply, distribution and role on MainStocks will be published here in full
-          before launch — nothing is promised until it&apos;s written down.
+          $MAIN is launching on{" "}
+          <a href={launchUrl} target="_blank" rel="noreferrer noopener" className="font-semibold text-electric hover:underline">
+            {launchHost}
+          </a>{" "}
+          on {chainName}. Its supply, distribution and role on ElyMain will be published here in full — nothing is
+          promised until it&apos;s written down.
         </p>
       </div>
 
@@ -70,7 +72,7 @@ export function MainToken() {
 
           <div className="flex items-center gap-2 text-sm text-ink-2">
             <LogoMark size={20} />
-            <span>MainStocks · Token</span>
+            <span>ElyMain · Token</span>
           </div>
 
           <p
@@ -81,44 +83,50 @@ export function MainToken() {
           </p>
 
           <div className="mt-8">
-            <p className="mb-2 text-xs font-medium text-ink-3">Official contract address</p>
-            {live && address ? (
-              <div className="rounded-[var(--radius-control)] border border-line-strong bg-surface-2 p-3">
-                <p className="tabular break-all text-sm font-semibold text-ink">{address}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button className="btn btn-secondary btn-sm" onClick={copy}>
-                    <Icon name="copy" size={14} /> Copy address
-                  </button>
-                  {explorerUrl && (
-                    <a
-                      className="btn btn-ghost btn-sm"
-                      href={`${explorerUrl}/token/${address}`}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                    >
-                      <Icon name="external" size={14} /> View on explorer
-                    </a>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3 rounded-[var(--radius-control)] border border-dashed border-line-strong px-4 py-3.5">
+            <p className="mb-2 text-xs font-medium text-ink-3">Where to buy</p>
+            <div className="rounded-[var(--radius-control)] border border-line-strong bg-surface-2 p-4">
+              <div className="flex items-center gap-3">
                 <span className="status-dot shrink-0 text-electric" data-live="true" />
                 <p className="text-sm text-ink-2">
-                  <span className="font-semibold text-ink">Not launched yet.</span> The address goes live here first, the
-                  moment $MAIN launches on Pons.
+                  <span className="font-semibold text-ink">Launching on {launchpad}.</span> Find $MAIN on{" "}
+                  {launchHost} — the only place it launches.
                 </p>
               </div>
-            )}
+              <a
+                href={launchUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="btn btn-primary btn-sm mt-4 inline-flex"
+              >
+                Open {launchHost} <Icon name="external" size={14} />
+              </a>
+            </div>
           </div>
 
           <div className="mt-8">
-            <p className="mb-2 text-xs font-medium text-ink-3">Published here before launch</p>
+            <p className="mb-2 text-xs font-medium text-ink-3">Published here</p>
             <ul className="divide-y divide-line border-y border-line text-sm">
-              {["Total supply", "Distribution", "Role on MainStocks", "Contract audit"].map((item) => (
+              {["Total supply", "Distribution", "Role on ElyMain", "Contract audit"].map((item) => (
                 <li key={item} className="flex items-center justify-between gap-4 py-2.5">
                   <span className="text-ink">{item}</span>
                   <span className="text-xs text-ink-3">To be published</span>
+                </li>
+              ))}
+              {mechanics.map(({ label, address }) => (
+                <li key={label} className="flex items-center justify-between gap-4 py-2.5">
+                  <span className="text-ink">{label} contract</span>
+                  {address ? (
+                    <a
+                      href={`${explorer}/address/${address}`}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-electric hover:underline"
+                    >
+                      Verified on Elysium <Icon name="external" size={12} />
+                    </a>
+                  ) : (
+                    <span className="text-xs text-ink-3">Deploys after launch</span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -162,24 +170,24 @@ export function MainToken() {
           <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-control)] border border-line bg-line text-sm">
             {[
               ["Ticker", "$MAIN"],
-              ["Launchpad", "Pons"],
-              ["Chain", chainName || "Announced at launch"],
-              ["Status", live ? "Live" : "Not launched"],
+              ["Launchpad", launchHost],
+              ["Chain", chainName],
+              ["Gas token", config.chain.nativeSymbol],
             ].map(([k, v]) => (
               <div key={k} className="bg-surface px-4 py-3">
                 <dt className="text-xs text-ink-3">{k}</dt>
-                <dd className="mt-0.5 font-semibold text-ink">{v}</dd>
+                <dd className="mt-0.5 break-words font-semibold text-ink">{v}</dd>
               </div>
             ))}
           </dl>
 
           <a
-            href={ponsUrl}
+            href={launchUrl}
             target="_blank"
             rel="noreferrer noopener"
             className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-electric hover:underline"
           >
-            Visit Pons <Icon name="external" size={13} />
+            Visit {launchHost} <Icon name="external" size={13} />
           </a>
         </div>
       </div>
@@ -188,9 +196,9 @@ export function MainToken() {
       <div className="mt-4 flex items-start gap-3 rounded-[var(--radius-control)] border border-down/30 bg-down-bg px-4 py-3.5 text-sm">
         <Icon name="shield" size={17} className="mt-0.5 shrink-0 text-down" />
         <p className="text-ink-2">
-          <span className="font-semibold text-ink">One token, one address, one page.</span> Copies of $MAIN will appear
-          within minutes of launch. Before you buy, match the contract address character by character with the one shown
-          here. If it isn&apos;t on this page, it isn&apos;t $MAIN.
+          <span className="font-semibold text-ink">One token, one launchpad.</span> Copies of $MAIN will appear within
+          minutes of launch. Buy only through the {launchHost} link on this page, and ignore contract addresses posted in
+          replies, DMs or group chats.
         </p>
       </div>
     </section>

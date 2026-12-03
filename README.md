@@ -1,4 +1,4 @@
-# MainStocks
+# ElyMain
 
 The on-chain stock market, reimagined. A Next.js + TypeScript app with a black-and-electric-blue
 design system, full dark/light themes, wallet connection, markets, asset pages, a dashboard,
@@ -41,7 +41,7 @@ Other scripts: `npm run build`, `npm start`, `npm run lint`, `npm run typecheck`
 
 All configuration is in environment variables, read in one place: `src/lib/config.ts`.
 
-**Market data (live)** — MainStocks has built-in server routes (`/api/market/quotes`,
+**Market data (live)** — ElyMain has built-in server routes (`/api/market/quotes`,
 `/api/market/history`, `/api/market/health`) powered by Alpaca's free market data plan:
 1. Create a free account at alpaca.markets and generate API keys.
 2. Set `NEXT_PUBLIC_MARKET_DATA_PROVIDER=live`, `ALPACA_API_KEY_ID` and `ALPACA_API_SECRET_KEY`.
@@ -53,8 +53,8 @@ To use a different provider instead, set `NEXT_PUBLIC_MARKET_DATA_PROVIDER=http`
 `NEXT_PUBLIC_MARKET_API_URL`; the expected shapes are documented in
 `src/services/market/httpProvider.ts`.
 
-**Network** — leave `NEXT_PUBLIC_CHAIN_ID` empty for Ethereum mainnet + Sepolia, or fill in all
-chain variables to use another EVM chain (for example Robinhood Chain).
+**Network** — ElyMain runs on **Elysium** (chain 99901, gas in HYPE, RPC `https://rpc.montramarkets.xyz`,
+explorer `https://elysium.kinetiq.xyz`). These are the defaults; the `NEXT_PUBLIC_CHAIN_*` variables override them.
 
 **Trading contract** — see `src/contracts/tradeRouter.ts`:
 1. Put the verified ABI in `src/contracts/abi/` and import it as `tradeRouterAbi`.
@@ -77,7 +77,7 @@ Nothing in this project deploys contracts, moves funds or stores private keys.
 src/
   app/                 routes: / · /markets · /markets/[ticker] · /learn · /dashboard/*
   components/
-    brand/             MainStocks logo (animated SVG mark + wordmark)
+    brand/             ElyMain logo (animated SVG mark + wordmark)
     charts/            interactive price chart, sparkline, range tabs
     dashboard/         stat strip, activity feed, portfolio states
     landing/           hero network (canvas), ticker tape
@@ -101,3 +101,38 @@ src/
   colour is never the only signal.
 - All motion respects `prefers-reduced-motion`; the hero canvas pauses off-screen and draws a single
   still frame when motion is reduced.
+
+## $MAIN, Elysium contracts, buyback & burn, airdrop
+
+$MAIN launches on [montramarkets.xyz](https://montramarkets.xyz) (Elysium). The site links there and deliberately
+shows no contract address.
+
+Everything is in `contracts/` (Hardhat):
+
+| Contract | What it does |
+| --- | --- |
+| `StockOracle`, `StockGainsUniswapRouter`, `StockGainsVault`, `StonkDrawdownRetire`, `StonkFeeRouter` | Core ElyMain contracts, redeployed on Elysium |
+| `StonkWell` / `StonkPosition` | Per-stock markets. Skipped until tokenized stocks + a USD token exist on Elysium (`ELYSIUM_EQUITY_TOKENS`, `ELYSIUM_USD_TOKEN`) |
+| `elymain/MainBuybackBurn` | Receives the $MAIN pool's Montra creator fees (HYPE), buys $MAIN on its Montra pool and sends it to `0x…dEaD`. Can't withdraw HYPE or $MAIN |
+| `elymain/MainAirdrop` | Merkle-claim airdrop rounds for holders and users, plus direct pushes. Promised tokens are locked until a round ends |
+
+```bash
+cd contracts
+npm install
+cp .env.example .env              # add DEPLOYER_PRIVATE_KEY (a wallet with HYPE on Elysium)
+npm run test:elymain              # 8 tests
+npm run deploy:elysium            # core contracts now
+# after $MAIN launches on Montra: set MAIN_TOKEN_ADDRESS in .env, then
+npm run deploy:elysium            # adds MainBuybackBurn + MainAirdrop, routes creator fees (HANDOFF_FEES=true)
+npm run verify:elysium            # verifies everything on elysium.kinetiq.xyz (Blockscout, no key)
+```
+
+The deploy writes `src/lib/contracts/deployed-elysium.json`; commit and push it and the site shows the verified
+buyback and airdrop contracts automatically.
+
+Running them afterwards:
+
+- `npm run buyback:elysium` — claim fees, quote, buy and burn (owner or keeper wallet; `SLIPPAGE_BPS`, default 300).
+- `npm run airdrop:snapshot` — holder list from Transfer events (`MAIN_TOKEN_ADDRESS`, `FROM_BLOCK`).
+- `npm run airdrop:build -- airdrop/round-1.csv` — Merkle root + proofs from `address,amount` rows.
+- `npm run airdrop:round` — fund the airdrop contract and open the round (`ROUND_FILE`, `ROUND_DAYS`, `ROUND_URI`).

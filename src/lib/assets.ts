@@ -13,7 +13,7 @@ export interface Asset {
 }
 
 /**
- * The catalogue of assets MainStocks knows how to display.
+ * The catalogue of assets ElyMain knows how to display.
  * Being listed here does NOT mean an asset is tradable —
  * see isTradable(), which is driven by NEXT_PUBLIC_TRADABLE_TICKERS.
  */

@@ -48,8 +48,8 @@ export function Footer() {
       <div className="border-t border-line">
         <p className="mx-auto max-w-[1400px] px-4 py-6 text-xs leading-relaxed text-ink-3 sm:px-6">
           Investing involves risk, including the possible loss of the money you invest. Prices shown may be delayed or,
-          during development, generated as demo data. Nothing on MainStocks is investment, legal or tax advice. ©{" "}
-          {new Date().getFullYear()} MainStocks.
+          during development, generated as demo data. Nothing on ElyMain is investment, legal or tax advice. ©{" "}
+          {new Date().getFullYear()} ElyMain.
         </p>
       </div>
     </footer>
