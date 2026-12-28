@@ -5,33 +5,36 @@ import { LogoMark } from "../brand/Logo";
 import { Icon } from "../ui/Icon";
 
 /**
- * $MAIN — the ElyMain token, launching on Montra (montramarkets.xyz) on Elysium.
- * This section intentionally shows no contract address: buy only through the Montra link here.
+ * $MAIN — the MainStocks token, on Ink.
+ * This section intentionally shows no contract address. If NEXT_PUBLIC_MAIN_LAUNCH_URL is set,
+ * it links to the launchpad; otherwise it says the launchpad will be announced here.
  */
 export function MainToken() {
-  const { chainName, launchpad, launchUrl, launchHost } = config.mainToken;
+  const { chainName, launchpad, launchUrl } = config.mainToken;
   const { buybackBurn, airdrop } = config.contracts;
   const explorer = config.chain.explorerUrl;
 
   const steps = [
     {
       title: "Announced",
-      body: "$MAIN is confirmed as the ElyMain token.",
+      body: "$MAIN is confirmed as the MainStocks token, on Ink.",
       state: "done" as const,
     },
     {
-      title: `Launch on ${launchpad}`,
-      body: `$MAIN goes live on ${launchHost}, trading on Elysium from its first block.`,
+      title: launchpad ? `Launch on ${launchpad}` : "Launch on Ink",
+      body: launchpad
+        ? `$MAIN goes live on ${launchpad}, trading on Ink from its first block.`
+        : "The launchpad and launch time are published here first.",
       state: "current" as const,
     },
     {
       title: "Buyback & burn switched on",
-      body: "Trading fees flow to the buyback contract, which buys $MAIN and burns it.",
+      body: "ETH sent to the buyback contract buys $MAIN on Uniswap and burns it.",
       state: buybackBurn ? ("done" as const) : ("pending" as const),
     },
     {
       title: "Airdrop to holders and users",
-      body: "$MAIN is airdropped to holders and ElyMain users in published rounds.",
+      body: "$MAIN is airdropped to holders and MainStocks users in published rounds.",
       state: airdrop ? ("done" as const) : ("pending" as const),
     },
   ];
@@ -45,15 +48,21 @@ export function MainToken() {
     <section id="main-token" aria-labelledby="main-token-h" className="mx-auto max-w-[1400px] px-4 pt-28 sm:px-6">
       <div className="mb-8 max-w-2xl">
         <h2 id="main-token-h" className="type-title text-[clamp(1.35rem,2.4vw,1.8rem)]">
-          The ElyMain token
+          The MainStocks token
         </h2>
         <p className="mt-2 text-ink-2">
-          $MAIN is launching on{" "}
-          <a href={launchUrl} target="_blank" rel="noreferrer noopener" className="font-semibold text-electric hover:underline">
-            {launchHost}
-          </a>{" "}
-          on {chainName}. Its supply, distribution and role on ElyMain will be published here in full — nothing is
-          promised until it&apos;s written down.
+          $MAIN is coming to {chainName}
+          {launchpad && launchUrl ? (
+            <>
+              {" "}
+              through{" "}
+              <a href={launchUrl} target="_blank" rel="noreferrer noopener" className="font-semibold text-electric hover:underline">
+                {launchpad}
+              </a>
+            </>
+          ) : null}
+          . Its supply, distribution and role on MainStocks will be published here in full — nothing is promised until
+          it&apos;s written down.
         </p>
       </div>
 
@@ -72,7 +81,7 @@ export function MainToken() {
 
           <div className="flex items-center gap-2 text-sm text-ink-2">
             <LogoMark size={20} />
-            <span>ElyMain · Token</span>
+            <span>MainStocks · Token</span>
           </div>
 
           <p
@@ -88,25 +97,24 @@ export function MainToken() {
               <div className="flex items-center gap-3">
                 <span className="status-dot shrink-0 text-electric" data-live="true" />
                 <p className="text-sm text-ink-2">
-                  <span className="font-semibold text-ink">Launching on {launchpad}.</span> Find $MAIN on{" "}
-                  {launchHost} — the only place it launches.
+                  <span className="font-semibold text-ink">Launching on {chainName}.</span>{" "}
+                  {launchpad
+                    ? `Find $MAIN on ${launchpad} — the only place it launches.`
+                    : "The launchpad is announced on this page first."}
                 </p>
               </div>
-              <a
-                href={launchUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="btn btn-primary btn-sm mt-4 inline-flex"
-              >
-                Open {launchHost} <Icon name="external" size={14} />
-              </a>
+              {launchUrl && (
+                <a href={launchUrl} target="_blank" rel="noreferrer noopener" className="btn btn-primary btn-sm mt-4 inline-flex">
+                  Open {launchpad} <Icon name="external" size={14} />
+                </a>
+              )}
             </div>
           </div>
 
           <div className="mt-8">
             <p className="mb-2 text-xs font-medium text-ink-3">Published here</p>
             <ul className="divide-y divide-line border-y border-line text-sm">
-              {["Total supply", "Distribution", "Role on ElyMain", "Contract audit"].map((item) => (
+              {["Total supply", "Distribution", "Role on MainStocks", "Contract audit"].map((item) => (
                 <li key={item} className="flex items-center justify-between gap-4 py-2.5">
                   <span className="text-ink">{item}</span>
                   <span className="text-xs text-ink-3">To be published</span>
@@ -122,7 +130,7 @@ export function MainToken() {
                       rel="noreferrer noopener"
                       className="inline-flex items-center gap-1 text-xs font-semibold text-electric hover:underline"
                     >
-                      Verified on Elysium <Icon name="external" size={12} />
+                      Verified on Ink <Icon name="external" size={12} />
                     </a>
                   ) : (
                     <span className="text-xs text-ink-3">Deploys after launch</span>
@@ -170,7 +178,7 @@ export function MainToken() {
           <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-control)] border border-line bg-line text-sm">
             {[
               ["Ticker", "$MAIN"],
-              ["Launchpad", launchHost],
+              ["Launchpad", launchpad || "To be announced"],
               ["Chain", chainName],
               ["Gas token", config.chain.nativeSymbol],
             ].map(([k, v]) => (
@@ -181,14 +189,16 @@ export function MainToken() {
             ))}
           </dl>
 
-          <a
-            href={launchUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-electric hover:underline"
-          >
-            Visit {launchHost} <Icon name="external" size={13} />
-          </a>
+          {launchUrl && (
+            <a
+              href={launchUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-electric hover:underline"
+            >
+              Visit {launchpad} <Icon name="external" size={13} />
+            </a>
+          )}
         </div>
       </div>
 
@@ -196,9 +206,9 @@ export function MainToken() {
       <div className="mt-4 flex items-start gap-3 rounded-[var(--radius-control)] border border-down/30 bg-down-bg px-4 py-3.5 text-sm">
         <Icon name="shield" size={17} className="mt-0.5 shrink-0 text-down" />
         <p className="text-ink-2">
-          <span className="font-semibold text-ink">One token, one launchpad.</span> Copies of $MAIN will appear within
-          minutes of launch. Buy only through the {launchHost} link on this page, and ignore contract addresses posted in
-          replies, DMs or group chats.
+          <span className="font-semibold text-ink">One token, one launch.</span> Copies of $MAIN will appear within
+          minutes of launch. {launchpad ? `Buy only through the ${launchpad} link on this page` : "Wait for the launchpad to be announced on this page"}, and
+          ignore contract addresses posted in replies, DMs or group chats.
         </p>
       </div>
     </section>

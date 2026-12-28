@@ -9,10 +9,10 @@ import {MerkleProof} from "@openzeppelin/contracts/utils/cryptography/MerkleProo
 
 /**
  * @title MainAirdrop
- * @notice Airdrops $MAIN to holders and users of ElyMain, in rounds.
+ * @notice Airdrops $MAIN to holders and users of MainStocks on Ink, in rounds.
  *
  *  - Claim rounds: the owner publishes a Merkle root of (address, amount) pairs built with
- *    OpenZeppelin merkle-tree (see scripts/elymain/airdrop-build.ts). Each listed address claims
+ *    OpenZeppelin merkle-tree (see scripts/mainstocks/airdrop-build.ts). Each listed address claims
  *    once per round; anyone may submit the claim for them, tokens always go to the listed address.
  *  - Direct pushes: the owner can send $MAIN from the unreserved balance to a batch of addresses.
  *

@@ -4,8 +4,20 @@ import * as dotenv from "dotenv";
 
 dotenv.config();
 
-const DEPLOYER_PRIVATE_KEY =
-  process.env.DEPLOYER_PRIVATE_KEY || "0x0000000000000000000000000000000000000000000000000000000000000001";
+/**
+ * MainStocks contracts — Ink (Kraken's OP Stack L2). Gas is paid in ETH.
+ *
+ * Keys live only in contracts/.env on your own computer. Create them with:
+ *   npm run new wallet
+ */
+const normalizeKey = (k?: string) => {
+  const v = (k ?? "").trim();
+  if (!v) return undefined;
+  return v.startsWith("0x") ? v : `0x${v}`;
+};
+
+const deployerKey = normalizeKey(process.env.DEPLOYER_PRIVATE_KEY);
+const accounts = deployerKey ? [deployerKey] : [];
 
 const config: HardhatUserConfig = {
   solidity: {
@@ -19,26 +31,15 @@ const config: HardhatUserConfig = {
   },
   networks: {
     hardhat: {},
-    robinhoodTestnet: {
-      url: process.env.ROBINHOOD_TESTNET_RPC || "https://rpc.testnet.chain.robinhood.com/rpc",
-      chainId: 46630,
-      accounts: [DEPLOYER_PRIVATE_KEY],
+    ink: {
+      url: process.env.INK_RPC || "https://rpc-gel.inkonchain.com",
+      chainId: 57073,
+      accounts,
     },
-    robinhoodMainnet: {
-      url: process.env.ROBINHOOD_MAINNET_RPC || "https://rpc.mainnet.chain.robinhood.com",
-      chainId: 4663,
-      accounts: [DEPLOYER_PRIVATE_KEY],
-    },
-    // Elysium (Kinetiq rollup settling to HyperEVM). Gas token: HYPE.
-    elysium: {
-      url: process.env.ELYSIUM_RPC || "https://rpc.montramarkets.xyz",
-      chainId: 99901,
-      accounts: [DEPLOYER_PRIVATE_KEY],
-    },
-    elysiumTestnet: {
-      url: process.env.ELYSIUM_TESTNET_RPC || "",
-      chainId: 99801,
-      accounts: [DEPLOYER_PRIVATE_KEY],
+    inkSepolia: {
+      url: process.env.INK_SEPOLIA_RPC || "https://rpc-gel-sepolia.inkonchain.com",
+      chainId: 763373,
+      accounts,
     },
   },
   paths: {
@@ -48,37 +49,29 @@ const config: HardhatUserConfig = {
     artifacts: "./artifacts",
   },
   sourcify: {
-    enabled: true,
+    enabled: false,
   },
+  // Ink's explorers are Blockscout: no API key is needed, any placeholder works.
   etherscan: {
     apiKey: {
-      robinhoodMainnet: "placeholder",
-      elysium: "placeholder", // Blockscout needs no key
-      elysiumTestnet: "placeholder",
+      ink: "blockscout",
+      inkSepolia: "blockscout",
     },
     customChains: [
       {
-        network: "robinhoodMainnet",
-        chainId: 4663,
+        network: "ink",
+        chainId: 57073,
         urls: {
-          apiURL: "https://robinhoodchain.blockscout.com/api",
-          browserURL: "https://robinhoodchain.blockscout.com",
+          apiURL: "https://explorer.inkonchain.com/api",
+          browserURL: "https://explorer.inkonchain.com",
         },
       },
       {
-        network: "elysium",
-        chainId: 99901,
+        network: "inkSepolia",
+        chainId: 763373,
         urls: {
-          apiURL: "https://elysium.kinetiq.xyz/api",
-          browserURL: "https://elysium.kinetiq.xyz",
-        },
-      },
-      {
-        network: "elysiumTestnet",
-        chainId: 99801,
-        urls: {
-          apiURL: "https://testnet.elysium.kinetiq.xyz/api",
-          browserURL: "https://testnet.elysium.kinetiq.xyz",
+          apiURL: "https://explorer-sepolia.inkonchain.com/api",
+          browserURL: "https://explorer-sepolia.inkonchain.com",
         },
       },
     ],

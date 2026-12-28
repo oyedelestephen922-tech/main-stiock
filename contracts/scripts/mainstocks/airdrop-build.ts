@@ -1,7 +1,7 @@
 /**
  * Builds an airdrop round from a CSV of `address,amount` (amount in whole $MAIN, decimals allowed).
  *
- *   npx ts-node scripts/elymain/airdrop-build.ts airdrop/round-1.csv
+ *   npm run airdrop:build -- airdrop/round-1.csv
  *
  * Duplicate addresses are summed; rows marked ",contract" are skipped. Writes airdrop/<name>.json
  * with the Merkle root, total, and every address's amount + proof. Publish that JSON (the site
@@ -14,7 +14,7 @@ import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { getAddress, parseUnits, formatUnits } from "ethers";
 
 const file = process.argv[2];
-if (!file) throw new Error("Usage: ts-node scripts/elymain/airdrop-build.ts <csv>");
+if (!file) throw new Error("Usage: npm run airdrop:build -- <csv>");
 const decimals = Number(process.env.MAIN_DECIMALS ?? 18);
 
 const totals = new Map<string, bigint>();

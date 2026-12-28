@@ -1,11 +1,11 @@
 /**
- * Snapshot of $MAIN holders on Elysium, rebuilt from Transfer events.
+ * Snapshot of $MAIN holders on Ink, rebuilt from Transfer events.
  *
  *   MAIN_TOKEN_ADDRESS=0x… FROM_BLOCK=<launch block> [TO_BLOCK=…] [MIN_BALANCE=1]
- *   npx hardhat run scripts/elymain/airdrop-snapshot.ts --network elysium
+ *   npm run airdrop:snapshot
  *
  * Writes airdrop/holders-<block>.csv (address,balance in wei). Contracts are listed too
- * (the Montra pool/hook, the airdrop and buyback contracts) — remove them before building a round.
+ * (Uniswap pools, the airdrop and buyback contracts) — remove them before building a round.
  * Add your own "users" rows (traders, testers…) to the CSV before running airdrop-build.ts.
  */
 import hre from "hardhat";

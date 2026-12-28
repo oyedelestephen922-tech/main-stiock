@@ -11,7 +11,7 @@ import "./interfaces/ISwapRouter.sol";
 
 /**
  * @title StockGainsVault
- * @notice Non-custodial take-profit vault for tokenized equities on Robinhood Chain Mainnet.
+ * @notice Non-custodial take-profit vault for tokenized equities on Ink.
  */
 contract StockGainsVault is ReentrancyGuard, Pausable, Ownable {
     using SafeERC20 for IERC20;

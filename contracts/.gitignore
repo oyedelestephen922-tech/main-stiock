@@ -1,0 +1,12 @@
+# Secrets — private keys live here. Never commit.
+.env
+.env.*
+!.env.example
+
+node_modules
+artifacts
+cache
+typechain-types
+coverage
+hardhat.offline.config.ts
+airdrop/

@@ -14,7 +14,7 @@ interface IStonkPosition {
 
 /**
  * @title StonkWell
- * @notice ERC-4626 single-sided liquidity vault for tokenized equities on Robinhood Chain.
+ * @notice ERC-4626 single-sided liquidity vault for tokenized equities on Ink.
  * Users deposit USDG to mint yield-bearing shares (w[Stock]).
  * 70% of swap fees compound directly to share value; 30% routes to protocol fee router.
  */

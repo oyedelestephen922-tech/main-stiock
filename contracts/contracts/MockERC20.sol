@@ -6,7 +6,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 
 /**
  * @title MockERC20
- * @notice Standard ERC-20 token for tokenized stocks and settlement stablecoins on Robinhood Chain.
+ * @notice Standard ERC-20 token for tokenized stocks and settlement stablecoins on Ink.
  */
 contract MockERC20 is ERC20, Ownable {
     uint8 private immutable _customDecimals;

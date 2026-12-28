@@ -1,4 +1,4 @@
-# ElyMain
+# MainStocks
 
 The on-chain stock market, reimagined. A Next.js + TypeScript app with a black-and-electric-blue
 design system, full dark/light themes, wallet connection, markets, asset pages, a dashboard,
@@ -41,7 +41,7 @@ Other scripts: `npm run build`, `npm start`, `npm run lint`, `npm run typecheck`
 
 All configuration is in environment variables, read in one place: `src/lib/config.ts`.
 
-**Market data (live)** — ElyMain has built-in server routes (`/api/market/quotes`,
+**Market data (live)** — MainStocks has built-in server routes (`/api/market/quotes`,
 `/api/market/history`, `/api/market/health`) powered by Alpaca's free market data plan:
 1. Create a free account at alpaca.markets and generate API keys.
 2. Set `NEXT_PUBLIC_MARKET_DATA_PROVIDER=live`, `ALPACA_API_KEY_ID` and `ALPACA_API_SECRET_KEY`.
@@ -53,8 +53,8 @@ To use a different provider instead, set `NEXT_PUBLIC_MARKET_DATA_PROVIDER=http`
 `NEXT_PUBLIC_MARKET_API_URL`; the expected shapes are documented in
 `src/services/market/httpProvider.ts`.
 
-**Network** — ElyMain runs on **Elysium** (chain 99901, gas in HYPE, RPC `https://rpc.montramarkets.xyz`,
-explorer `https://elysium.kinetiq.xyz`). These are the defaults; the `NEXT_PUBLIC_CHAIN_*` variables override them.
+**Network** — MainStocks runs on **Ink** (chain 57073, gas in ETH, RPC `https://rpc-gel.inkonchain.com`,
+explorer `https://explorer.inkonchain.com`). These are the defaults; the `NEXT_PUBLIC_CHAIN_*` variables override them.
 
 **Trading contract** — see `src/contracts/tradeRouter.ts`:
 1. Put the verified ABI in `src/contracts/abi/` and import it as `tradeRouterAbi`.
@@ -77,7 +77,7 @@ Nothing in this project deploys contracts, moves funds or stores private keys.
 src/
   app/                 routes: / · /markets · /markets/[ticker] · /learn · /dashboard/*
   components/
-    brand/             ElyMain logo (animated SVG mark + wordmark)
+    brand/             MainStocks logo (animated SVG mark + wordmark)
     charts/            interactive price chart, sparkline, range tabs
     dashboard/         stat strip, activity feed, portfolio states
     landing/           hero network (canvas), ticker tape
@@ -102,37 +102,45 @@ src/
 - All motion respects `prefers-reduced-motion`; the hero canvas pauses off-screen and draws a single
   still frame when motion is reduced.
 
-## $MAIN, Elysium contracts, buyback & burn, airdrop
+## $MAIN, Ink contracts, buyback & burn, airdrop
 
-$MAIN launches on [montramarkets.xyz](https://montramarkets.xyz) (Elysium). The site links there and deliberately
-shows no contract address.
+$MAIN is coming to Ink. The site deliberately shows no contract address. When the launchpad is chosen, set
+`NEXT_PUBLIC_MAIN_LAUNCHPAD` and `NEXT_PUBLIC_MAIN_LAUNCH_URL` (on Vercel) and the site links to it.
 
 Everything is in `contracts/` (Hardhat):
 
 | Contract | What it does |
 | --- | --- |
-| `StockOracle`, `StockGainsUniswapRouter`, `StockGainsVault`, `StonkDrawdownRetire`, `StonkFeeRouter` | Core ElyMain contracts, redeployed on Elysium |
-| `StonkWell` / `StonkPosition` | Per-stock markets. Skipped until tokenized stocks + a USD token exist on Elysium (`ELYSIUM_EQUITY_TOKENS`, `ELYSIUM_USD_TOKEN`) |
-| `elymain/MainBuybackBurn` | Receives the $MAIN pool's Montra creator fees (HYPE), buys $MAIN on its Montra pool and sends it to `0x…dEaD`. Can't withdraw HYPE or $MAIN |
-| `elymain/MainAirdrop` | Merkle-claim airdrop rounds for holders and users, plus direct pushes. Promised tokens are locked until a round ends |
+| `StockOracle`, `StockGainsUniswapRouter`, `StockGainsVault`, `StonkDrawdownRetire`, `StonkFeeRouter` | Core MainStocks contracts. The trade router uses Ink's Uniswap V3 (SwapRouter02 + factory) |
+| `StonkWell` / `StonkPosition` | Per-stock markets. Deployed only when you list Ink stock tokens + a USD token (`INK_EQUITY_TOKENS`, `INK_USD_TOKEN`) |
+| `mainstocks/MainBuybackBurn` | Holds ETH sent to it, buys $MAIN on Uniswap (V3 or V2 pool, fixed at deploy) and sends it to `0x…dEaD`. ETH can only leave through a buyback |
+| `mainstocks/MainAirdrop` | Merkle-claim airdrop rounds for holders and users, plus direct pushes. Promised tokens are locked until a round ends |
+
+### Deploy to Ink (run on your own computer)
 
 ```bash
 cd contracts
 npm install
-cp .env.example .env              # add DEPLOYER_PRIVATE_KEY (a wallet with HYPE on Elysium)
-npm run test:elymain              # 8 tests
-npm run deploy:elysium            # core contracts now
-# after $MAIN launches on Montra: set MAIN_TOKEN_ADDRESS in .env, then
-npm run deploy:elysium            # adds MainBuybackBurn + MainAirdrop, routes creator fees (HANDOFF_FEES=true)
-npm run verify:elysium            # verifies everything on elysium.kinetiq.xyz (Blockscout, no key)
+npm run new wallet                # creates a fresh deployer + keeper wallet, keys saved only to contracts/.env
+#   → back up both keys, then send ETH on Ink to the two addresses it prints
+npm run balance:ink               # check both wallets are funded
+npm test                          # 10 tests
+npm run deploy:ink                # core contracts now
+# once $MAIN exists on Ink: set MAIN_TOKEN_ADDRESS (and MAIN_DEX / MAIN_V3_FEE) in contracts/.env, then
+npm run deploy:ink                # adds MainBuybackBurn + MainAirdrop (refuses if no MAIN/WETH pool exists)
+npm run verify:ink                # verifies everything on explorer.inkonchain.com (Blockscout, no key)
 ```
 
-The deploy writes `src/lib/contracts/deployed-elysium.json`; commit and push it and the site shows the verified
-buyback and airdrop contracts automatically.
+`npm run new wallet` never prints or uploads a key. If `contracts/.env` already has keys, it keeps the old file as
+`.env.backup-<time>` first. `.env` and its backups are git-ignored.
+
+The deploy writes `src/lib/contracts/deployed-ink.json` and `contracts/deployments/ink-57073.json`; commit and push
+them and the site shows the verified buyback and airdrop contracts automatically. To rehearse first, use
+`npm run deploy:ink-sepolia` (Ink Sepolia testnet).
 
 Running them afterwards:
 
-- `npm run buyback:elysium` — claim fees, quote, buy and burn (owner or keeper wallet; `SLIPPAGE_BPS`, default 300).
+- `npm run buyback:ink` — quote the ETH held on Uniswap, buy and burn (owner or keeper wallet; `SLIPPAGE_BPS`, default 300).
 - `npm run airdrop:snapshot` — holder list from Transfer events (`MAIN_TOKEN_ADDRESS`, `FROM_BLOCK`).
 - `npm run airdrop:build -- airdrop/round-1.csv` — Merkle root + proofs from `address,amount` rows.
 - `npm run airdrop:round` — fund the airdrop contract and open the round (`ROUND_FILE`, `ROUND_DAYS`, `ROUND_URI`).

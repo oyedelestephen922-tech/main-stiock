@@ -1,25 +1,28 @@
 /**
  * Funds MainAirdrop (if needed) and publishes a round built by airdrop-build.ts.
  *
- *   ROUND_FILE=airdrop/round-1.json ROUND_DAYS=30 ROUND_URI=https://elymain.fun/airdrop/round-1.json
- *   npx hardhat run scripts/elymain/airdrop-create-round.ts --network elysium
+ *   ROUND_FILE=airdrop/round-1.json ROUND_DAYS=30 ROUND_URI=https://mainstocks.fun/airdrop/round-1.json
+ *   npm run airdrop:round
  *
  * Transfers any shortfall of $MAIN from the deployer wallet to the airdrop contract first.
  */
 import hre from "hardhat";
 import * as fs from "fs";
-import * as path from "path";
+import { assertInk, loadDeployment } from "./ink";
 
 const { ethers } = hre;
 
 async function main() {
   const [signer] = await ethers.getSigners();
   const chainId = Number((await ethers.provider.getNetwork()).chainId);
-  const dep = JSON.parse(fs.readFileSync(path.join(__dirname, `../../deployments/elysium-${chainId}.json`), "utf8"));
+  assertInk(chainId);
+  const dep = loadDeployment(chainId);
   const airdropAddr = dep.contracts.MainAirdrop?.address;
   if (!airdropAddr) throw new Error("MainAirdrop isn't deployed yet");
 
-  const round = JSON.parse(fs.readFileSync(process.env.ROUND_FILE ?? "", "utf8"));
+  const roundFile = (process.env.ROUND_FILE ?? "").trim();
+  if (!roundFile || !fs.existsSync(roundFile)) throw new Error("Set ROUND_FILE to the JSON written by airdrop:build");
+  const round = JSON.parse(fs.readFileSync(roundFile, "utf8"));
   const total = BigInt(round.total);
   const days = Number(process.env.ROUND_DAYS ?? 30);
   const end = Math.floor(Date.now() / 1000) + days * 86400;

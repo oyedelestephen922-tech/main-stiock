@@ -4,7 +4,7 @@ import tradeRouterAbiJson from "./abi/tradeRouter.json";
 import { getTokenAddress } from "./deployed";
 
 /**
- * Trade router integration point for Elysium.
+ * Trade router integration point for Ink.
  */
 export const tradeRouterAbi = tradeRouterAbiJson as unknown as Abi;
 
@@ -73,10 +73,10 @@ export function tradingStatus(ticker?: string): TradingStatus {
     return { available: false, reason: "Trading contract ABI not added yet. You can preview orders only." };
   }
   if (ticker && !config.tradableTickers.includes(ticker.toUpperCase())) {
-    return { available: false, reason: `${ticker} is view-only on ElyMain for now.` };
+    return { available: false, reason: `${ticker} is view-only on MainStocks for now.` };
   }
   if (ticker && !getTokenAddress(ticker)) {
-    return { available: false, reason: `No token contract mapped for ${ticker} on Elysium.` };
+    return { available: false, reason: `No token contract mapped for ${ticker} on Ink.` };
   }
   return { available: true };
 }

@@ -24,13 +24,14 @@ interface IUniswapV3Factory {
     function getPool(address tokenA, address tokenB, uint24 fee) external view returns (address pool);
 }
 
+/// @dev Uniswap SwapRouter02 shape (no deadline field) — the router deployed on Ink
+///      at 0x177778F19E89dD1012BdBe603F144088A95C4B53.
 interface IUniswapV3SwapRouter {
     struct ExactInputSingleParams {
         address tokenIn;
         address tokenOut;
         uint24 fee;
         address recipient;
-        uint256 deadline;
         uint256 amountIn;
         uint256 amountOutMinimum;
         uint160 sqrtPriceLimitX96;
@@ -40,13 +41,13 @@ interface IUniswapV3SwapRouter {
 
 /**
  * @title StockGainsUniswapRouter
- * @notice Swap router for Robinhood Chain Mainnet connecting to liquidity pools with oracle fallback.
+ * @notice Swap router for Ink connecting to liquidity pools with oracle fallback.
  */
 contract StockGainsUniswapRouter is ISwapRouter, Ownable {
     using SafeERC20 for IERC20;
 
     address public immutable factory;
-    address public swapRouter; // Canonical Uniswap v3 SwapRouter on Robinhood Chain
+    address public swapRouter; // Uniswap SwapRouter02 on Ink
     IPriceOracle public oracle;
 
     uint24[] public defaultFeeTiers = [500, 3000, 10000]; // 0.05%, 0.3%, 1.0%
@@ -78,7 +79,7 @@ contract StockGainsUniswapRouter is ISwapRouter, Ownable {
     }
 
     /**
-     * @notice Executes exact input swap on Robinhood Chain.
+     * @notice Executes exact input swap on Ink (Uniswap V3 via SwapRouter02, else oracle-backed reserves).
      */
     function swapExactTokensForTokens(
         uint256 amountIn,
@@ -114,7 +115,6 @@ contract StockGainsUniswapRouter is ISwapRouter, Ownable {
                     tokenOut: tokenOut,
                     fee: fee,
                     recipient: to,
-                    deadline: block.timestamp + 300,
                     amountIn: amountIn,
                     amountOutMinimum: amountOutMin,
                     sqrtPriceLimitX96: 0

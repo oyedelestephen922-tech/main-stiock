@@ -20,7 +20,7 @@ interface AggregatorV3Interface {
 
 /**
  * @title StockOracle
- * @notice Price Oracle aggregator with staleness guard for tokenized equities on Robinhood Chain Mainnet.
+ * @notice Price Oracle aggregator with staleness guard for tokenized equities on Ink.
  */
 contract StockOracle is IPriceOracle, Ownable {
     uint256 public constant MAX_STALENESS = 26 hours;

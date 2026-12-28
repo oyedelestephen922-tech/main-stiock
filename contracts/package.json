@@ -2,21 +2,22 @@
   "name": "mainstocks-contracts",
   "version": "1.0.0",
   "private": true,
-  "description": "Smart contracts for ElyMain on Elysium (chain 99901)",
+  "description": "Smart contracts for MainStocks on Ink (chain 57073)",
   "scripts": {
     "compile": "hardhat compile",
     "test": "hardhat test",
-    "deploy:mainnet": "hardhat run scripts/deploy-mainnet.ts --network robinhoodMainnet",
-    "check-balance": "hardhat run scripts/check-balance.ts --network robinhoodMainnet",
-    "keeper:mainnet": "hardhat run scripts/keeper.ts --network robinhoodMainnet",
-    "verify:mainnet": "ts-node scripts/verify-all.ts",
-    "test:elymain": "hardhat test test/elymain.test.ts",
-    "deploy:elysium": "hardhat run scripts/elymain/deploy-elysium.ts --network elysium",
-    "verify:elysium": "hardhat run scripts/elymain/verify-elysium.ts --network elysium",
-    "buyback:elysium": "hardhat run scripts/elymain/buyback-run.ts --network elysium",
-    "airdrop:snapshot": "hardhat run scripts/elymain/airdrop-snapshot.ts --network elysium",
-    "airdrop:build": "ts-node scripts/elymain/airdrop-build.ts",
-    "airdrop:round": "hardhat run scripts/elymain/airdrop-create-round.ts --network elysium"
+    "new": "node scripts/new-wallet.js",
+    "new-wallet": "node scripts/new-wallet.js wallet",
+    "new:wallet": "node scripts/new-wallet.js wallet",
+    "balance:ink": "hardhat run scripts/mainstocks/check-balance.ts --network ink",
+    "deploy:ink": "hardhat run scripts/mainstocks/deploy-ink.ts --network ink",
+    "verify:ink": "hardhat run scripts/mainstocks/verify-ink.ts --network ink",
+    "deploy:ink-sepolia": "hardhat run scripts/mainstocks/deploy-ink.ts --network inkSepolia",
+    "verify:ink-sepolia": "hardhat run scripts/mainstocks/verify-ink.ts --network inkSepolia",
+    "buyback:ink": "hardhat run scripts/mainstocks/buyback-run.ts --network ink",
+    "airdrop:snapshot": "hardhat run scripts/mainstocks/airdrop-snapshot.ts --network ink",
+    "airdrop:build": "ts-node scripts/mainstocks/airdrop-build.ts",
+    "airdrop:round": "hardhat run scripts/mainstocks/airdrop-create-round.ts --network ink"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
@@ -24,6 +25,8 @@
     "@openzeppelin/merkle-tree": "^1.0.8",
     "dotenv": "^16.4.5",
     "hardhat": "^2.22.10",
-    "typescript": "^5.5.4"
+    "typescript": "^5.5.4",
+    "ethers": "^6.17.0",
+    "ts-node": "^10.9.2"
   }
 }

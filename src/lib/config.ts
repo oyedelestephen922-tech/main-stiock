@@ -6,7 +6,7 @@
  * must be referenced literally (no dynamic process.env[key]).
  */
 
-import elysiumDeployment from "./contracts/deployed-elysium.json";
+import inkDeployment from "./contracts/deployed-ink.json";
 
 const clean = (v: string | undefined) => (v ?? "").trim();
 
@@ -17,8 +17,17 @@ const optionalAddress = (v: string | undefined) => {
   return isAddress(value) ? value : undefined;
 };
 
-/** Addresses written by contracts/scripts/elymain/deploy-elysium.ts after deploying to Elysium. */
-const elysium = (elysiumDeployment as { contracts?: Record<string, string> }).contracts ?? {};
+/** Addresses written by contracts/scripts/mainstocks/deploy-ink.ts (`npm run deploy:ink`). */
+const ink = (inkDeployment as { contracts?: Record<string, string> }).contracts ?? {};
+
+const launchUrl = clean(process.env.NEXT_PUBLIC_MAIN_LAUNCH_URL).replace(/\/$/, "");
+const launchHost = (() => {
+  try {
+    return launchUrl ? new URL(launchUrl).host.replace(/^www\./, "") : "";
+  } catch {
+    return "";
+  }
+})();
 
 const provider = clean(process.env.NEXT_PUBLIC_MARKET_DATA_PROVIDER) || "demo";
 /** "live" = the built-in /api/market routes (Alpaca keys on the server). "http" = your own API URL. */
@@ -37,27 +46,28 @@ export const config = {
   activityApiUrl: clean(process.env.NEXT_PUBLIC_ACTIVITY_API_URL).replace(/\/$/, ""),
   vaultsApiUrl: clean(process.env.NEXT_PUBLIC_VAULTS_API_URL).replace(/\/$/, ""),
   chain: {
-    id: Number(clean(process.env.NEXT_PUBLIC_CHAIN_ID)) || 99901,
-    name: clean(process.env.NEXT_PUBLIC_CHAIN_NAME) || "Elysium",
-    rpcUrl: clean(process.env.NEXT_PUBLIC_RPC_URL) || "https://rpc.montramarkets.xyz",
-    explorerUrl: clean(process.env.NEXT_PUBLIC_EXPLORER_URL).replace(/\/$/, "") || "https://elysium.kinetiq.xyz",
-    nativeSymbol: clean(process.env.NEXT_PUBLIC_NATIVE_SYMBOL) || "HYPE",
+    id: Number(clean(process.env.NEXT_PUBLIC_CHAIN_ID)) || 57073,
+    name: clean(process.env.NEXT_PUBLIC_CHAIN_NAME) || "Ink",
+    rpcUrl: clean(process.env.NEXT_PUBLIC_RPC_URL) || "https://rpc-gel.inkonchain.com",
+    explorerUrl: clean(process.env.NEXT_PUBLIC_EXPLORER_URL).replace(/\/$/, "") || "https://explorer.inkonchain.com",
+    nativeSymbol: clean(process.env.NEXT_PUBLIC_NATIVE_SYMBOL) || "ETH",
   },
   walletConnectProjectId: clean(process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID),
   contracts: {
-    tradeRouter: optionalAddress(process.env.NEXT_PUBLIC_TRADE_ROUTER_ADDRESS) || optionalAddress(elysium.TradeRouter),
-    vaultRegistry: optionalAddress(process.env.NEXT_PUBLIC_VAULT_REGISTRY_ADDRESS) || optionalAddress(elysium.Vault),
-    oracle: optionalAddress(process.env.NEXT_PUBLIC_ORACLE_ADDRESS) || optionalAddress(elysium.StockOracle),
+    tradeRouter: optionalAddress(process.env.NEXT_PUBLIC_TRADE_ROUTER_ADDRESS) || optionalAddress(ink.TradeRouter),
+    vaultRegistry: optionalAddress(process.env.NEXT_PUBLIC_VAULT_REGISTRY_ADDRESS) || optionalAddress(ink.Vault),
+    oracle: optionalAddress(process.env.NEXT_PUBLIC_ORACLE_ADDRESS) || optionalAddress(ink.StockOracle),
     usdc: optionalAddress(process.env.NEXT_PUBLIC_USDC_ADDRESS),
-    buybackBurn: optionalAddress(elysium.MainBuybackBurn),
-    airdrop: optionalAddress(elysium.MainAirdrop),
+    buybackBurn: optionalAddress(ink.MainBuybackBurn),
+    airdrop: optionalAddress(ink.MainAirdrop),
   },
   mainToken: {
-    /** $MAIN launches on Montra; the site deliberately shows no contract address. */
-    chainName: "Elysium",
-    launchpad: "Montra",
-    launchUrl: "https://montramarkets.xyz",
-    launchHost: "montramarkets.xyz",
+    /** $MAIN is coming to Ink. The site deliberately shows no contract address. */
+    chainName: "Ink",
+    /** Optional: set NEXT_PUBLIC_MAIN_LAUNCHPAD / NEXT_PUBLIC_MAIN_LAUNCH_URL once the launchpad is chosen. */
+    launchpad: clean(process.env.NEXT_PUBLIC_MAIN_LAUNCHPAD) || launchHost,
+    launchUrl,
+    launchHost,
   },
   tradableTickers: rawTradable
     ? rawTradable.split(",").map((t) => t.trim().toUpperCase()).filter(Boolean)
