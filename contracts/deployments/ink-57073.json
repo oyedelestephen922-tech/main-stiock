@@ -1,0 +1,42 @@
+{
+  "chainId": 57073,
+  "network": "Ink",
+  "contracts": {
+    "StockOracle": {
+      "address": "0x922d8813863FB9DddD4999Cc2ACc45c268eaEa87",
+      "contract": "StockOracle",
+      "args": []
+    },
+    "TradeRouter": {
+      "address": "0xe9719f0131554a3ea299C9e34c6e1d0739cf2Ea9",
+      "contract": "StockGainsUniswapRouter",
+      "args": [
+        "0x640887A9ba3A9C53Ed27D0F7e8246A4F933f3424",
+        "0x177778F19E89dD1012BdBe603F144088A95C4B53",
+        "0x922d8813863FB9DddD4999Cc2ACc45c268eaEa87"
+      ]
+    },
+    "Vault": {
+      "address": "0x7f826b7BF0E1344C5Ba2fd50640019dF62c12723",
+      "contract": "StockGainsVault",
+      "args": [
+        "0x922d8813863FB9DddD4999Cc2ACc45c268eaEa87",
+        "0xe9719f0131554a3ea299C9e34c6e1d0739cf2Ea9"
+      ]
+    },
+    "DrawdownRetire": {
+      "address": "0xD595c7cbfb0A51FA7b6dcCE0a5364416afEA9258",
+      "contract": "StonkDrawdownRetire",
+      "args": [
+        "0x0000000000000000000000000000000000000000"
+      ]
+    },
+    "FeeRouter": {
+      "address": "0x6A163EDA3AbF740cA9426304a175d21b22d8295B",
+      "contract": "StonkFeeRouter",
+      "args": [
+        "0xD595c7cbfb0A51FA7b6dcCE0a5364416afEA9258"
+      ]
+    }
+  }
+}

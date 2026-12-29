@@ -2,6 +2,12 @@
   "network": "Ink",
   "chainId": 57073,
   "explorer": "https://explorer.inkonchain.com",
-  "contracts": {},
-  "updatedAt": null
+  "contracts": {
+    "StockOracle": "0x922d8813863FB9DddD4999Cc2ACc45c268eaEa87",
+    "TradeRouter": "0xe9719f0131554a3ea299C9e34c6e1d0739cf2Ea9",
+    "Vault": "0x7f826b7BF0E1344C5Ba2fd50640019dF62c12723",
+    "DrawdownRetire": "0xD595c7cbfb0A51FA7b6dcCE0a5364416afEA9258",
+    "FeeRouter": "0x6A163EDA3AbF740cA9426304a175d21b22d8295B"
+  },
+  "updatedAt": "2026-12-29T08:02:37.768Z"
 }
