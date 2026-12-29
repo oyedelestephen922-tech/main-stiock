@@ -1,7 +1,7 @@
 /**
  * Funds MainAirdrop (if needed) and publishes a round built by airdrop-build.ts.
  *
- *   ROUND_FILE=airdrop/round-1.json ROUND_DAYS=30 ROUND_URI=https://mainstocks.fun/airdrop/round-1.json
+ *   ROUND_FILE=airdrop/round-1.json ROUND_DAYS=30 ROUND_URI=https://www.mainstock.lol/airdrop/round-1.json
  *   npm run airdrop:round
  *
  * Transfers any shortfall of $MAIN from the deployer wallet to the airdrop contract first.

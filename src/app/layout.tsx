@@ -3,15 +3,31 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Navbar } from "@/components/layout/Navbar";
 import { themeBootScript } from "@/hooks/useTheme";
+import { config } from "@/lib/config";
+
+const description =
+  "Explore markets, analyze assets and manage positions through one clean, connected trading interface. Built on Ink.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(config.siteUrl),
   title: {
     default: "MainStocks — The on-chain stock market, reimagined",
     template: "%s · MainStocks",
   },
-  description:
-    "Explore markets, analyze assets and manage positions through one clean, connected trading interface.",
+  description,
   applicationName: "MainStocks",
+  openGraph: {
+    type: "website",
+    siteName: "MainStocks",
+    title: "MainStocks — The on-chain stock market, reimagined",
+    description,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MainStocks — The on-chain stock market, reimagined",
+    description,
+  },
 };
 
 export const viewport: Viewport = {

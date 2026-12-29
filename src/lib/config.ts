@@ -37,7 +37,11 @@ const marketApiUrl =
 const rawTradable = clean(process.env.NEXT_PUBLIC_TRADABLE_TICKERS);
 const defaultTradable = ["TSLA", "NVDA", "AAPL", "PLTR", "META", "GOOGL", "SPY"];
 
+/** Public address of the site. Apex mainstock.lol redirects here (set on Vercel). */
+const siteUrl = (clean(process.env.NEXT_PUBLIC_SITE_URL) || "https://www.mainstock.lol").replace(/\/$/, "");
+
 export const config = {
+  siteUrl,
   market: {
     provider: (provider === "http" || provider === "live" ? provider : "demo") as "live" | "http" | "demo",
     apiUrl: marketApiUrl,

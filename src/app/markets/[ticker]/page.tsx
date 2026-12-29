@@ -10,7 +10,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ ticker: string }> }): Promise<Metadata> {
   const { ticker } = await params;
   const asset = getAsset(ticker);
-  return { title: asset ? `${asset.ticker} · ${asset.name}` : "Asset not found" };
+  if (!asset) return { title: "Asset not found" };
+  return { title: `${asset.ticker} · ${asset.name}`, alternates: { canonical: `/markets/${asset.ticker}` } };
 }
 
 export default async function AssetPage({ params }: { params: Promise<{ ticker: string }> }) {

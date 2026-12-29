@@ -32,8 +32,8 @@ const connectors = [
           metadata: {
             name: "MainStocks",
             description: "The on-chain stock market, reimagined.",
-            url: "https://mainstocks.fun",
-            icons: [],
+            url: config.siteUrl,
+            icons: [`${config.siteUrl}/icon.svg`],
           },
         }),
       ]
