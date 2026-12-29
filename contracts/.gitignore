@@ -10,3 +10,4 @@ typechain-types
 coverage
 hardhat.offline.config.ts
 airdrop/
+verify-files/

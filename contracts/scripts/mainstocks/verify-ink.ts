@@ -6,9 +6,13 @@
  *
  * Uses Blockscout's own API (POST /api/v2/smart-contracts/<address>/verification/via/standard-input)
  * with the exact compiler input Hardhat used, then checks each contract really shows as verified.
- * If that route fails, it falls back to `hardhat verify`. Any explorer error is printed in full.
+ * If that fails (e.g. the explorer's Cloudflare check blocks scripts), it tries `hardhat verify`, then
+ * Sourcify (sourcify.dev), which Blockscout explorers also read from. Anything still unverified gets
+ * its exact compiler input saved to contracts/verify-files/ for a 1-minute upload in the browser.
  */
 import hre from "hardhat";
+import * as fs from "fs";
+import * as path from "path";
 import { INK_SEPOLIA, assertInk, explorerFor, loadDeployment } from "./ink";
 
 const SOURCES: Record<string, string> = {
@@ -53,6 +57,45 @@ async function isVerified(api: string, address: string): Promise<boolean> {
   }
 }
 
+const SOURCIFY = (process.env.SOURCIFY_API ?? "https://sourcify.dev/server").replace(/\/$/, "");
+
+async function sourcifyVerified(chainId: number, address: string): Promise<boolean> {
+  try {
+    const r = await getJson(`${SOURCIFY}/v2/contract/${chainId}/${address}`);
+    const m = r.json?.match ?? r.json?.runtimeMatch ?? r.json?.creationMatch;
+    return r.status === 200 && Boolean(m);
+  } catch {
+    return false;
+  }
+}
+
+/** Submits to Sourcify and waits for the result. Returns "" on success, else the reason. */
+async function sourcifyVerify(chainId: number, address: string, fqn: string, build: any): Promise<string> {
+  const r = await getJson(`${SOURCIFY}/v2/verify/${chainId}/${address}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      stdJsonInput: build.input,
+      compilerVersion: build.solcLongVersion,
+      contractIdentifier: fqn,
+    }),
+  });
+  if (r.json?.customCode === "already_verified" || /already (partially |fully )?verified/i.test(r.text)) return "";
+  if (r.status !== 202 || !r.json?.verificationId) {
+    return r.json ? `HTTP ${r.status}: ${r.json.message ?? JSON.stringify(r.json).slice(0, 160)}` : describe(r.status, r.text);
+  }
+  for (let i = 0; i < 24; i++) {
+    await sleep(5_000);
+    const j = await getJson(`${SOURCIFY}/v2/verify/${r.json.verificationId}`);
+    const done = j.json?.isJobCompleted ?? j.json?.isFinished;
+    if (!done) continue;
+    if (j.json?.contract?.match || j.json?.contract?.runtimeMatch || j.json?.contract?.creationMatch) return "";
+    if (j.json?.error?.customCode === "already_verified") return "";
+    return j.json?.error?.message ?? JSON.stringify(j.json).slice(0, 160);
+  }
+  return "Sourcify job still running after 2 minutes";
+}
+
 async function main() {
   const chainId = Number((await hre.ethers.provider.getNetwork()).chainId);
   assertInk(chainId);
@@ -74,11 +117,12 @@ async function main() {
   }
 
   const results: [string, string, string][] = [];
+  const manual: { key: string; address: string; fqn: string; compiler: string }[] = [];
   for (const [key, c] of Object.entries(contracts)) {
     const fqn = SOURCES[c.contract];
     process.stdout.write(`… ${key.padEnd(18)} ${c.address} `);
 
-    if (await isVerified(api, c.address)) {
+    if ((await isVerified(api, c.address)) || (await sourcifyVerified(chainId, c.address))) {
       console.log("already verified");
       results.push([key, "verified", `${explorer}/address/${c.address}#code`]);
       continue;
@@ -132,21 +176,56 @@ async function main() {
       }
     }
 
+    // 3) Fallback: Sourcify (not behind the explorer's Cloudflare check; Blockscout reads from it)
+    if (!status) {
+      try {
+        const build = await hre.artifacts.getBuildInfo(fqn);
+        const why = await sourcifyVerify(chainId, c.address, fqn, build);
+        if (!why) status = "verified (Sourcify)";
+        else lastError += ` | sourcify: ${why}`;
+      } catch (e: any) {
+        lastError += ` | sourcify: ${String(e?.cause?.code ?? e?.message ?? e).slice(0, 120)}`;
+      }
+    }
+
+    // 4) Last resort: save the exact compiler input for a browser upload
+    if (!status) {
+      const build = await hre.artifacts.getBuildInfo(fqn);
+      if (build) {
+        const dir = path.join(__dirname, "../../verify-files");
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, `${key}.json`), JSON.stringify(build.input));
+        manual.push({ key, address: c.address, fqn, compiler: `v${build.solcLongVersion}` });
+      }
+    }
+
     console.log(status || "FAILED");
     results.push([key, status || `FAILED — ${lastError}`, `${explorer}/address/${c.address}#code`]);
   }
 
   console.log("\n══════════════════ verification ══════════════════");
-  for (const [k, r, url] of results) console.log(`${k.padEnd(18)} ${r.startsWith("FAILED") ? r : "VERIFIED".padEnd(9) + url}`);
+  for (const [k, r, url] of results) {
+    console.log(`${k.padEnd(18)} ${r.startsWith("FAILED") ? r : (r.includes("Sourcify") ? "VERIFIED (via Sourcify) " : "VERIFIED ") + url}`);
+  }
 
   const failed = results.filter(([, r]) => r.startsWith("FAILED"));
   if (failed.length) {
     process.exitCode = 1;
     console.log(`
-${failed.length} not verified. Run "npm run verify:ink" again in a minute (already-verified ones are skipped).
-If every one fails with a "web page" error, your network is blocking the explorer's API: open
-${explorer} in your browser. If it shows a security check or doesn't load, switch network
-(mobile data or a VPN) and run "npm run verify:ink" again.`);
+${failed.length} not verified from this computer. Two ways to finish:
+
+ A) Switch network (mobile data or a VPN) and run "npm run verify:ink" again.
+
+ B) Verify in your browser — about a minute each. The files are in contracts/verify-files/.`);
+    for (const m of manual) {
+      console.log(`
+    ${m.key}
+      1. Open ${explorer}/address/${m.address}?tab=contract
+      2. Click "Verify & publish" → method "Solidity (Standard JSON input)"
+      3. Compiler: ${m.compiler}
+      4. Upload: contracts/verify-files/${m.key}.json   (contract name: ${m.fqn.split(":")[1]})
+      5. Leave constructor arguments on automatic → Verify & publish`);
+    }
   } else {
     console.log("\nAll contracts verified ✓");
   }
